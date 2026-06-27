@@ -1,0 +1,53 @@
+<!--Design an admission form for any course in your college with text ,passwordfields,drop-down list check-boxe,radio button,submit,and reset button. -->
+<!doctype html>
+<html>
+    <head>
+        <title>  Admission Form</title>
+    </head>
+    <body>
+        <h2> ADMISSION FORM</h2>
+        <form style="background-color: rgb(97, 198, 225);
+        padding: 20px;"> 
+            <label>  First Name:</label>
+            <input type="text">
+            <label> Last Name:</label>
+            <input type="text">
+            <br><br>
+            <lable> Email </lable>
+            <input type="email" id="email">
+            <br><br>
+            <lable> Phone No.</lable>
+            <input type="Phone Number">
+            <br><br>
+            <label for="Password">  Password </label>
+            <INPUT TYPE="password" ID="password" name="password" required>
+                <br><br>
+             <lable>Course Name</lable> 
+            <select>
+                <option>Computer Science</option>
+                <option> Civil Engineering</option>
+                <option>Mechnical Engineering</option>
+                <option>Electrical Engineering</option>
+                <option>Tool Engineering</option>
+                <option>Robotics Engineering</option>
+                <option>None</option>
+            </select><br><br>
+            <label>Gender</label><br><br>
+            <input type="radio" name="boy">Male/Boy
+            <input type="radio" name="girl">Female/Girl 
+            <br><br>
+            <label>Hobbies</label><br><br>
+            <input type="checkbox"> Read<br>
+            <input type="checkbox"> Astrology<br>
+            <input type="checkbox"> Chemistry<br>
+            <input type="checkbox"> Learn new language<br>
+            <input type="checkbox"> coding<br>
+            <br>
+            <label>Submit</label>
+            <input type="submit" value="submit">
+            <br><br>
+            <label> Reset</label>
+            <input type="reset" value="reset">
+</form>
+    </body>
+</html>

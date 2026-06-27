@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emoji Merger - Combine & Customize Emojis</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ff6b6b, #ff8e8e);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.2em;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 30px;
+            padding: 40px;
+            min-height: 70vh;
+        }
+
+        .emoji-builder {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .section {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .section h3 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .emoji-input {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 20px;
+            border: 3px dashed #e1e5e9;
+            border-radius: 12px;
+            min-height: 120px;
+            align-items: center;
+            justify-content: center;
+            background: #f8f9fa;
+            transition: all 0.3s ease;
+        }
+
+        .emoji-input.dragover {
+            border-color: #667eea;
+            background: #e3f2fd;
+        }
+
+        .emoji-item {
+            font-size: 3em;
+            cursor: grab;
+            user-select: none;
+            transition: transform 0.2s ease;
+            padding: 10px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.8);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .emoji-item:active {
+            transform: scale(0.95);
+        }
+
+        .emoji-item.remove:hover {
+            transform: scale(1.1);
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .quick-emojis {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+            gap: 12px;
+        }
+
+        .quick-emoji {
+            font-size: 2.5em;
+            padding: 15px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+            border: 2px solid transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .quick-emoji:hover {
+            transform: translateY(-3px) scale(1.1);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            border-color: #667eea;
+        }
+
+        .preview-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .preview-canvas {
+            width: 100%;
+            height: 300px;
+            border-radius: 16px;
+            border: 3px solid #e1e5e9;
+            background: #f8f9fa;
+            position: relative;
+            overflow: hidden;
+            cursor: grab;
+            transition: all 0.3s ease;
+        }
+
+        .preview-canvas.dragging {
+            cursor: grabbing;
+        }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #666;
+            border: 2px solid #e1e5e9;
+        }
+
+        .btn-secondary:hover {
+            background: #e9ecef;
+            transform: translateY(-1px);
+        }
+
+        .customize-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .slider-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .slider-group label {
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #e1e5e9;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+        }
+
+        .value-display {
+            font-weight: 600;
+            color: #667eea;
+            font-size: 14px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎨 Emoji Merger</h1>
+            <p>Combine multiple emojis into one custom masterpiece</p>
+        </div>
+
+        <div class="main-content">
+            <div class="emoji-builder">
+                <div class="section">
+                    <h3>🧩 Add Emojis</h3>
+                    <div class="emoji-input" id="emojiInput">
+                        <p style="color: #999; font-size: 1.1em;">Drag emojis here or click to add</p>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3>⚡ Quick Emojis</h3>
+                    <div class="quick-emojis" id="quickEmojis"></div>
+                </div>
+            </div>
+
+            <div class="preview-section">
+                <div class="section">
+                    <h3>🎯 Live Preview</h3>
+                    <div class="preview-canvas" id="previewCanvas"></div>
+                </div>
+
+                <div class="section">
+                    <h3>✨ Customize</h3>
+                    <div class="customize-panel">
+                        <div class="slider-group">
+                            <label>Size <span class="value-display" id="sizeValue">100</span>%</label>
+                            <input type="range" id="sizeSlider" min="50" max="300" value="100">
+                        </div>
+                        <div class="slider-group">
+                            <label>Rotation <span class="value-display" id="rotationValue">0</span>°</label>
+                            <input type="range" id="rotationSlider" min="-180" max="180" value="0">
+                        </div>
+                        <div class="slider-group">
+                            <label>Spacing <span class="value-display" id="spacingValue">10</span>px</label>
+                            <input type="range" id="spacingSlider" min="0" max="50" value="10">
+                        </div>
+                        <div class="controls">
+                            <button class="btn btn-primary" onclick="downloadEmoji()">💾 Download PNG</button>
+                            <button class="btn btn-secondary" onclick="clearAll()">🗑️ Clear All</button>
+                            <button class="btn btn-secondary" onclick="randomEmoji()">🎲 Random</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class EmojiMerger {
+            constructor() {
+                this.emojis = [];
+                this.canvas = document.getElementById('previewCanvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.emojiInput = document.getElementById('emojiInput');
+                this.init();
+            }
+
+            init() {
+                this.canvas.width = 400;
+                this.canvas.height = 300;
+                this.setupEventListeners();
+                this.renderQuickEmojis();
+                this.updatePreview();
+            }
+
+            setupEventListeners() {
+                // Drag & drop
+                this.emojiInput.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    this.emojiInput.classList.add('dragover');
+                });
+
+                this.emojiInput.addEventListener('dragleave', () => {
+                    this.emojiInput.classList.remove('dragover');
+                });
+
+                this.emojiInput.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    this.emojiInput.classList.remove('dragover');
+                    const emoji = e.dataTransfer.getData('text/plain');
+                    if (emoji && this.isEmoji(emoji)) {
+                        this.addEmoji(emoji);
+                    }
+                });
+
+                // Canvas drag
+                let isDragging = false;
+                let startX, startY;
+
+                this.canvas.addEventListener('mousedown', (e) => {
+                    isDragging = true;
+                    const rect = this.canvas.getBoundingClientRect();
+                    startX = e.clientX - rect.left;
+                    startY = e.clientY - rect.top;
+                    this.canvas.classList.add('dragging');
+                });
+
+                document.addEventListener('mousemove', (e) => {
+                    if (!isDragging) return;
+                    const rect = this.canvas.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    // Rotate preview on drag
+                    document.getElementById('rotationSlider').value = (startX - x) / 2;
+                    this.updateSliders();
+                });
+
+                document.addEventListener('mouseup', () => {
+                    isDragging = false;
+                    this.canvas.classList.remove('dragging');
+                });
+
+                // Sliders
+                ['sizeSlider', 'rotationSlider', 'spacingSlider'].forEach(id => {
+                    document.getElementById(id).addEventListener('input', () => this.updateSliders());
+                });
+            }
+
+            renderQuickEmojis() {
+                const quickEmojis = ['😀','😂','❤️','🔥','⭐','🚀','🎉','👑','💎','🌈','🦄','⚡','🍕','🎮','📱','💻','🎨','✨','🔮','🧠'];
+                const container = document.getElementById('quickEmojis');
+                quickEmojis.forEach(emoji => {
+                    const btn = document.createElement('div');
+                    btn.className = 'quick-emoji';
+                    btn.textContent = emoji;
+                    btn.draggable = true;
+                    btn.addEventListener('dragstart', (e) => e.dataTransfer.setData('text/plain', emoji));
+                    btn.addEventListener('click', () => this.addEmoji(emoji));
+                    container.appendChild(btn);
+                });
+            }
+
+            addEmoji(emoji) {
+                if (this.emojis.length < 10 && !this.emojis.includes(emoji)) {
+                    this.emojis.push(emoji);
+                    this.renderEmojis();
+                    this.updatePreview();
+                }
+            }
+
+            removeEmoji(emoji) {
+                this.emojis = this.emojis.filter(e => e !== emoji);
+                this.renderEmojis();
+                this.updatePreview();
+            }
+
+            renderEmojis() {
+                this.emojiInput.innerHTML = '';
+                if (this.emojis.length === 0) {
+                    this.emojiInput.innerHTML = '<p style="color: #999; font-size: 1.1em;">Drag emojis here or click to add</p>';
+                    return;
+                }
+
+                this.emojis.forEach(emoji => {
+                    const div = document.createElement('div');
+                    div.className = 'emoji-item remove';
+                    div.textContent = emoji;
+                    div.draggable = true;
+                    div.addEventListener('dragstart', (e) => e.dataTransfer.setData('text/plain', emoji));
+                    div.addEventListener('click', () => this.removeEmoji(emoji));
+                    this.emojiInput.appendChild(div);
+                });
+            }
+
+            isEmoji(str) {
+                return /^(\p{Emoji_Presentation}|\p{Emoji}$)/u.test(str);
+            }
+
+            updateSliders() {
+                document.getElementById('sizeValue').textContent = document.getElementById('sizeSlider').value;
+                document.getElementById('rotationValue').textContent = document.getElementById('rotationSlider').value;
+                document.getElementById('spacingValue').textContent = document.getElementById('spacingSlider').value;
+                this.updatePreview();
+            }
+
+            updatePreview() {
+                const size = parseInt(document.getElementById('sizeSlider').value);
+                const rotation = parseInt(document.getElementById('rotationSlider').value);
+                const spacing = parseInt(document.getElementById('spacingSlider').value);
+
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                
+                const centerX = this.canvas.width / 2;
+                const centerY = this.canvas.height / 2;
+                const emojiSize = (size / 100) * 40;
+                const cols = Math.ceil(Math.sqrt(this.emojis.length));
+                const rows = Math.ceil(this.emojis.length / cols);
+
+                this.emojis.forEach((emoji, index) => {
+                    const row = Math.floor(index / cols);
+                    const col = index % cols;
+                    
+                    const x = centerX + (col - (cols - 1) / 2) * (emojiSize + spacing);
+                    const y = centerY + (row - (rows - 1) / 2) * (emojiSize + spacing);
+                    
+                    this.ctx.save();
+                    this.ctx.translate(x, y);
+                    this.ctx.rotate((rotation * Math.PI) / 180);
+                    this.ctx.font = `${emojiSize}px Arial`;
+                    this.ctx.textAlign = 'center';
+                    this.ctx.textBaseline = 'middle';
+                    this.ctx.fillText(emoji, 0, 0);
+                    this.ctx.restore();
+                });
+            }
+        }
+
+        // Global functions
+        let merger = new EmojiMerger();
+
+        function downloadEmoji() {
+            const link = document.createElement('a');
+            link.download = 'custom-emoji.png';
+            link.href = merger.canvas.toDataURL();
+            link.click();
+        }
+
+        function clearAll() {
+            merger.emojis = [];
+            merger.renderEmojis();
+            merger.updatePreview();
+        }
+
+        function randomEmoji() {
+            const randomEmojis = ['😎','🤩','🥳','🎊','🕺','💃','🚀','🌟','✨','🔥','❤️','💙','💜','🧡','💚','⭐','🌈','🦄','👽','🤖'];
+            merger.emojis = [];
+            for (let i = 0; i < 5; i++) {
+                const randomEmoji = randomEmojis[Math.floor(Math.random() * randomEmojis.length)];
+                merger.addEmoji(randomEmoji);
+            }
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.key === ' ') {
+                e.preventDefault();
+                randomEmoji();
+            }
+        });
+    </script>
+</body>
+</html>
